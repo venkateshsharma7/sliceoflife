@@ -1,16 +1,37 @@
 # Slice of Life AI
 
-A clean local-first app replacing the original workbook tracker with:
+A habit and wellness tracker with an AI coach. It started as a spreadsheet tracker and is now a web app: daily check-ins, scoring and rank tiers, analytics, weekly reviews and a Gemini-powered coach that judges your day.
 
-- Daily habit check-in
-- Score and rank tiers
-- Screen-time and budget scoring
-- Dashboard analytics
-- Weekly review
-- Reward protocol
-- JSON import/export
-- Optional automatic cloud backup
-- Gemini-powered AI coach through a local Node server
+## Features
+
+- **Daily check-in**: habits, screen time and spending, scored into rank tiers
+- **Dashboard**: trends and weekly review
+- **Reward protocol**: unlock rewards as your score streak grows
+- **AI coach**: Gemini gives feedback on your day and writes a daily "verdict"
+- **AI portraits**: optional verdict images generated with Cloudflare Workers AI (FLUX.1 schnell)
+- **Cloud sync**: accounts with server-side sessions; data saves automatically to MongoDB and restores on any device
+- **Local-first**: works without an account, with JSON import and export
+
+## How it's built
+
+| Layer | Details |
+|---|---|
+| Frontend | React single-page app (`app.jsx`) with hand-written CSS |
+| Backend | Dependency-light Node.js server (`server.js`) on the built-in `http` module; the only runtime dependency is the MongoDB driver |
+| Auth | scrypt password hashing with per-user salts, random session tokens stored as SHA-256 hashes, `timingSafeEqual` comparisons |
+| AI | Gemini API (coach and verdicts), Cloudflare Workers AI (images); keys stay server-side |
+| Hosting | Netlify (frontend) proxies `/api/*` to Render (API) |
+
+## API
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` · `/api/auth/login` · `/api/auth/logout` | Accounts |
+| GET | `/api/auth/session` | Current session |
+| GET / PUT | `/api/tracker` | Load or save tracker data |
+| POST | `/api/coach` | AI coach feedback |
+| POST | `/api/judgment` | Daily verdict (with optional portrait) |
+| GET | `/api/config` · `/api/cloudflare/status` | Feature and status checks |
 
 ## Deployment
 
